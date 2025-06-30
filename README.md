@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Apideck Vault API - QuickBooks Integration Sample
+
+This sample Next.js application demonstrates how to use [Apideck's Vault API](https://developers.apideck.com/apis/vault/reference) to create a seamless QuickBooks integration. The Vault API manages OAuth flows, API keys, access tokens, and connection states for third-party integrations.
+
+## Features
+
+- **Connection Management**: Check QuickBooks connection status
+- **OAuth Flow**: Initiate secure QuickBooks authorization
+- **Consumer Management**: Automatically create and manage consumers
+- **Connection Controls**: Connect and disconnect from QuickBooks
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- An Apideck account with Vault API access
+- QuickBooks app configured in your Apideck dashboard
+
+### Environment Setup
+
+Create a `.env.local` file in the root directory:
+
+```bash
+APIDECK_API_KEY=your_apideck_api_key
+APIDECK_APP_ID=your_apideck_app_id
+```
+
+**Getting your credentials:**
+
+1. Sign up at [Apideck](https://app.apideck.com)
+2. Create a new application in your dashboard
+3. Navigate to API Keys section to get your `APIDECK_API_KEY` and `APIDECK_APP_ID`
+4. Follow the [QuickBooks OAuth Credentials Guide](https://developers.apideck.com/connectors/quickbooks/docs/application_owner+oauth_credentials) to:
+   - Set up your Intuit Developer account
+   - Create a QuickBooks app and get Client ID/Secret
+   - Configure the QuickBooks connector in your Apideck dashboard
+
+### Installation & Development
+
+Install dependencies:
+
+```bash
+npm install
+# or
+yarn install
+```
+
+Run the development server:
 
 ```bash
 npm run dev
 # or
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How It Works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Consumer Creation**: The app creates a unique consumer ID for each user session
+2. **Connection Check**: Fetches current QuickBooks connection status via Vault API
+3. **OAuth Initiation**: Redirects users through QuickBooks authorization flow
+4. **Connection Management**: Allows users to connect/disconnect their QuickBooks account
+
+## Integration Flow Diagram
+
+![QuickBooks Integration Flow](docs/diagram.svg)
+
+## API Routes
+
+- `GET/DELETE /api/connection` - Manage QuickBooks connection status
+- `GET /api/connect` - Initiate QuickBooks OAuth flow
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Apideck Vault API Documentation](https://developers.apideck.com/apis/vault/reference)
+- [Next.js Documentation](https://nextjs.org/docs)
+- [QuickBooks API Integration Guide](https://developers.apideck.com/integrations/quickbooks)
