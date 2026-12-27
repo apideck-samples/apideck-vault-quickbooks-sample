@@ -1,17 +1,10 @@
 import apideck from "@/lib/apideck";
 import { serviceId, unifiedApi } from "@/lib/config";
-import { NextRequest, NextResponse } from "next/server";
+import { errorMessage, getConsumerId } from "@/lib/consumer";
+import { NextResponse } from "next/server";
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const consumerId = searchParams.get("consumer_id");
-
-  if (!consumerId) {
-    return NextResponse.json(
-      { error: "Consumer ID is required" },
-      { status: 400 }
-    );
-  }
+export async function GET() {
+  const consumerId = await getConsumerId();
 
   try {
     const { getConnectionResponse } = await apideck.vault.connections.get({
@@ -21,21 +14,13 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json(getConnectionResponse?.data);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: errorMessage(error) }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const consumerId = searchParams.get("consumer_id");
-
-  if (!consumerId) {
-    return NextResponse.json(
-      { error: "Consumer ID is required" },
-      { status: 400 }
-    );
-  }
+export async function DELETE() {
+  const consumerId = await getConsumerId();
 
   try {
     await apideck.vault.connections.delete({
@@ -45,7 +30,7 @@ export async function DELETE(request: NextRequest) {
     });
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: errorMessage(error) }, { status: 500 });
   }
 }

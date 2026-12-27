@@ -9,37 +9,18 @@ export default function Home() {
 
   const fetchConnection = async () => {
     setIsLoading(true);
-    const consumerId = getConsumerId();
-
-    const data = await fetch(`/api/connection?consumer_id=${consumerId}`).then(
-      (res) => res.json()
-    );
+    const data = await fetch("/api/connection").then((res) => res.json());
 
     setConnection(data as Connection);
     setIsLoading(false);
   };
 
   const handleConnect = () => {
-    const consumerId = getConsumerId();
-
-    window.location.href = `/api/connect?consumer_id=${consumerId}`;
-  };
-
-  const getConsumerId = () => {
-    let consumerId = localStorage.getItem("consumerId");
-    if (!consumerId) {
-      const newConsumerId =
-        "test_consumer_" + Math.random().toString(36).substring(2, 15);
-      localStorage.setItem("consumerId", newConsumerId);
-      consumerId = newConsumerId;
-    }
-    return consumerId;
+    window.location.href = "/api/connect";
   };
 
   const handleDisconnect = async () => {
-    await fetch(`/api/connection?consumer_id=${getConsumerId()}`, {
-      method: "DELETE",
-    });
+    await fetch("/api/connection", { method: "DELETE" });
 
     fetchConnection();
   };

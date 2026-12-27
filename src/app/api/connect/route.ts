@@ -1,7 +1,9 @@
 import apideck from "@/lib/apideck";
 import { appUrl, serviceId, unifiedApi } from "@/lib/config";
+import { errorMessage, getConsumerId } from "@/lib/consumer";
 import { Consumer } from "@apideck/unify/models/components";
-import { NextRequest, NextResponse } from "next/server";
+import { NotFoundResponse } from "@apideck/unify/models/errors";
+import { NextResponse } from "next/server";
 
 async function getConsumer(consumerId: string): Promise<Consumer> {
   try {
@@ -10,8 +12,8 @@ async function getConsumer(consumerId: string): Promise<Consumer> {
     });
 
     return getConsumerResponse?.data as Consumer;
-  } catch (error: any) {
-    if (error.status === 404) {
+  } catch (error) {
+    if (error instanceof NotFoundResponse) {
       const { createConsumerResponse } = await apideck.vault.consumers.create({
         consumer: {
           consumerId,
@@ -25,19 +27,10 @@ async function getConsumer(consumerId: string): Promise<Consumer> {
   }
 }
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const consumerId = searchParams.get("consumer_id");
-
-  if (!consumerId) {
-    return NextResponse.json(
-      { error: "Consumer ID is required" },
-      { status: 400 }
-    );
-  }
+export async function GET() {
+  const consumerId = await getConsumerId();
 
   try {
-    const redirectUri = appUrl + "/?consumer_id=" + consumerId;
     const consumer = await getConsumer(consumerId);
 
     const { updateConnectionResponse } = await apideck.vault.connections.update(
@@ -55,7 +48,7 @@ export async function GET(request: NextRequest) {
 
     if (authorizeUrl) {
       return NextResponse.redirect(
-        authorizeUrl + `&redirect_uri=${redirectUri}`
+        authorizeUrl + `&redirect_uri=${encodeURIComponent(appUrl)}`
       );
     }
 
@@ -63,7 +56,7 @@ export async function GET(request: NextRequest) {
       { error: "No authorize URL returned" },
       { status: 500 }
     );
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: errorMessage(error) }, { status: 500 });
   }
 }
