@@ -13,7 +13,6 @@ if (!apiKey || !appId || !host) {
 const apideck = new Apideck({
   apiKey,
   appId,
-  debugLogger: console,
   serverURL: host,
 });
 
